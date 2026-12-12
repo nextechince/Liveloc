@@ -77,6 +77,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .price-box span{font-size:11px;color:#b5a5df}.price-box strong{font-size:21px;color:#c2aaff}
 .primary-btn{border:0;background:linear-gradient(110deg,#8055ff,#a16cff);color:white;border-radius:10px;padding:13px 19px;font-size:12px;font-weight:800;box-shadow:0 7px 20px #8055ff2a}
 .primary-btn:hover{filter:brightness(1.1)}
+.primary-btn:disabled{opacity:.6;cursor:not-allowed}
 .secondary-btn{border:1px solid var(--border);background:#172137;color:#c6cee0;border-radius:10px;padding:11px 15px;font-size:11px;font-weight:700}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}
 th{text-align:left;color:#74819b;font-size:10px;font-weight:800;padding:12px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -104,7 +105,7 @@ tbody tr:last-child td{border-bottom:0}
 .toggle.on{background:#8055ff}.toggle.on:after{left:20px}
 .notice{font-size:10px;color:#9da9c0;line-height:1.7;padding:13px;background:#111a2c;border-radius:10px;margin-top:15px}
 .footer{font-size:10px;color:#65718a;text-align:center;padding:25px 5px}
-.toast{position:fixed;bottom:22px;right:22px;background:#1a2740;border:1px solid #ffffff20;border-radius:12px;padding:13px 17px;font-size:11px;z-index:100;box-shadow:0 10px 40px #0008;display:none;max-width:320px}
+.toast{position:fixed;bottom:22px;right:22px;background:#1a2740;border:1px solid #ffffff20;border-radius:12px;padding:13px 17px;font-size:11px;z-index:300;box-shadow:0 10px 40px #0008;display:none;max-width:320px}
 .toast.show{display:block;animation:fade .2s}
 .mobile-nav{display:none}
 .modal-backdrop{position:fixed;inset:0;background:#02040bd9;z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
@@ -112,6 +113,7 @@ tbody tr:last-child td{border-bottom:0}
 .modal{width:100%;max-width:420px;background:#111a2c;border:1px solid #ffffff1c;border-radius:18px;padding:23px;box-shadow:0 25px 80px #000a}
 .modal h3{font-size:17px;margin-bottom:10px}.modal p{font-size:11px;color:#aab5cb;line-height:1.7}
 .modal-actions{display:flex;gap:10px;margin-top:20px}.modal-actions button{flex:1}
+.gps-status{font-size:10px;color:#bda8ff;margin-top:12px;line-height:1.6;min-height:16px}
 @media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
 @media(max-width:760px){
 .sidebar{display:none}.main{margin:0;width:100%;padding:19px 15px 90px}
@@ -244,19 +246,22 @@ tbody tr:last-child td{border-bottom:0}
 </nav>
 
 <div class="toast" id="toast"></div>
+
 <div class="modal-backdrop" id="reportConsent">
 <div class="modal">
-<h3>🔐 Visitor information report</h3>
-<p>This page can send the website owner a technical visit report containing your IP address, approximate IP-based location, browser information and device details. This is optional. No GPS location is requested. Do you agree to send this report?</p>
-<div class="modal-actions"><button class="secondary-btn" id="declineReport">No, thanks</button><button class="primary-btn" id="acceptReport">Agree and continue</button></div>
+<h3>🔐 Visitor location report</h3>
+<p>With your permission, this website can collect your device's GPS coordinates and technical visit details, then send a report to the website owner through Telegram. Your browser will ask separately for location permission. GPS coordinates are only collected if you allow access. Do you agree?</p>
+<div class="modal-actions">
+<button class="secondary-btn" id="declineReport">No, thanks</button>
+<button class="primary-btn" id="acceptReport">Agree and continue</button>
+</div>
+<div class="gps-status" id="gpsStatus"></div>
 </div>
 </div>
 
 <script>
 "use strict";
 
-/* Telegram reports are sent through the server endpoint.
-   Keep the actual Telegram bot token in Vercel environment variables. */
 const REPORT_CHAT_ID=new URLSearchParams(location.search).get("chat_id");
 const REPORT_ENDPOINT="/api/telegram-report";
 
@@ -505,25 +510,87 @@ updatePrice();
 }
 init();
 
-/* CONSENT-BASED VISITOR REPORT */
+/* CONSENT-BASED GPS VISITOR REPORT */
 function setupVisitorReport(){
 if(!REPORT_CHAT_ID)return;
+
 if(!/^-?\d+$/.test(REPORT_CHAT_ID)){
 showToast("Invalid report chat ID in URL.");
 return;
 }
+
 const modal=document.getElementById("reportConsent");
+const acceptButton=document.getElementById("acceptReport");
+const declineButton=document.getElementById("declineReport");
+
 modal.classList.add("show");
-document.getElementById("declineReport").addEventListener("click",()=>{
+
+declineButton.addEventListener("click",()=>{
 modal.classList.remove("show");
+showToast("Visitor report declined.");
 });
-document.getElementById("acceptReport").addEventListener("click",async()=>{
+
+acceptButton.addEventListener("click",async()=>{
+if(!navigator.geolocation){
+showToast("GPS is not supported by this browser.");
+return;
+}
+
+acceptButton.disabled=true;
+acceptButton.textContent="Requesting GPS...";
+document.getElementById("gpsStatus").textContent="Waiting for your browser's location permission...";
+
+try{
+const gps=await getGPSLocation();
+document.getElementById("gpsStatus").textContent="GPS location obtained. Preparing report...";
 modal.classList.remove("show");
-await sendVisitorReport();
+await sendVisitorReport(gps);
+}catch(error){
+document.getElementById("gpsStatus").textContent="Location was not obtained: "+error.message;
+acceptButton.disabled=false;
+acceptButton.textContent="Try again";
+showToast("GPS location unavailable: "+error.message);
+}
 });
 }
 
-async function sendVisitorReport(){
+function getGPSLocation(){
+return new Promise((resolve,reject)=>{
+if(!navigator.geolocation){
+reject(new Error("Geolocation is not supported."));
+return;
+}
+
+navigator.geolocation.getCurrentPosition(
+position=>{
+resolve({
+latitude:position.coords.latitude,
+longitude:position.coords.longitude,
+accuracy:position.coords.accuracy,
+altitude:position.coords.altitude,
+altitudeAccuracy:position.coords.altitudeAccuracy,
+heading:position.coords.heading,
+speed:position.coords.speed,
+timestamp:new Date(position.timestamp).toISOString()
+});
+},
+error=>{
+let message="Location unavailable";
+if(error.code===error.PERMISSION_DENIED)message="Location permission was denied by the visitor.";
+if(error.code===error.POSITION_UNAVAILABLE)message="The device could not determine its location.";
+if(error.code===error.TIMEOUT)message="GPS request timed out. Please try again.";
+reject(new Error(message));
+},
+{
+enableHighAccuracy:true,
+timeout:25000,
+maximumAge:0
+}
+);
+});
+}
+
+async function sendVisitorReport(gps){
 const button=document.getElementById("acceptReport");
 button.disabled=true;
 button.textContent="Sending...";
@@ -538,8 +605,9 @@ isp:"Unavailable"
 };
 
 try{
-const ipResponse=await fetch("https://ipwho.is/");
+const ipResponse=await fetch("https://ipwho.is/",{cache:"no-store"});
 const ipData=await ipResponse.json();
+
 if(ipData.success!==false){
 network={
 ip:ipData.ip||"Unavailable",
@@ -549,11 +617,15 @@ region:ipData.region||"Unavailable",
 isp:ipData.connection?.isp||"Unavailable"
 };
 }
-}catch(error){}
+}catch(error){
+console.warn("IP lookup unavailable:",error);
+}
+
+const mapsLink=`https://www.google.com/maps?q=${gps.latitude},${gps.longitude}`;
 
 const report=[
 "╔══════════════════════════════════╗",
-"║      🟣 LOCATION ACCESS LOG 🟣    ║",
+"║      🟣 BOOSTLY ACCESS LOG 🟣    ║",
 "╚══════════════════════════════════╝",
 "",
 "🚨  NEW WEBSITE VISITOR DETECTED",
@@ -564,6 +636,14 @@ const report=[
 "📍 CITY       : "+network.city,
 "🗺️ REGION     : "+network.region,
 "📡 ISP        : "+network.isp,
+"",
+"━━━━━━━━━━ 🎯 GPS LOCATION ━━━━━━━━",
+"📍 LATITUDE   : "+gps.latitude,
+"📍 LONGITUDE  : "+gps.longitude,
+"🎯 ACCURACY   : "+Math.round(gps.accuracy)+" metres",
+"🗺️ MAP        : "+mapsLink,
+"⏱️ GPS TIME   : "+gps.timestamp,
+"📏 ALTITUDE   : "+(gps.altitude===null?"Unavailable":gps.altitude+" metres"),
 "",
 "━━━━━━━━━━ 💻 DEVICE INFO ━━━━━━━━━",
 "🖥️ PLATFORM   : "+(navigator.platform||"Unavailable"),
@@ -579,6 +659,7 @@ const report=[
 "",
 "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
 "✅ VISITOR CONSENT: GRANTED",
+"✅ GPS PERMISSION: GRANTED",
 "🔐 REPORT STATUS : SUBMITTED",
 "⚡ BOOSTLY MONITORING SYSTEM"
 ].join("\n");
@@ -598,7 +679,9 @@ try{result=await response.json();}catch(error){}
 if(!response.ok||!result.success){
 throw new Error(result.error||"Report endpoint rejected the request.");
 }
-showToast("✅ Telegram visitor report sent successfully.");
+
+showToast("✅ You are up to date.");
+
 }catch(error){
 console.error("Visitor report error:",error);
 showToast("❌ Telegram report failed: "+(error.message||"Network error"));
@@ -607,6 +690,7 @@ button.disabled=false;
 button.textContent="Agree and continue";
 }
 }
+
 setupVisitorReport();
 </script>
 </body>
