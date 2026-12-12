@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d19">
+<title>Boostly — Social Media Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{--bg:#090d19;--panel:#101729;--panel2:#141e33;--border:rgba(255,255,255,.075);--text:#f4f6ff;--muted:#8994ad;--purple:#8055ff;--purple2:#a16cff;--green:#25d69a;--red:#ff627d;--orange:#ffb454;--radius:17px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#0c1221;border-right:1px solid var(--border);padding:25px 17px;position:fixed;inset:0 auto 0 0;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 30px}
+.brand-icon{height:39px;width:39px;border-radius:13px;background:linear-gradient(135deg,#8655ff,#5830ce);display:grid;place-items:center;font-size:18px;box-shadow:0 7px 25px #8055ff45}
+.brand-name{font-size:21px;font-weight:900;letter-spacing:-.8px}.brand-name span{color:var(--purple2)}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#64718b;padding:15px 12px 10px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;background:transparent;color:#9aa6bf;text-align:left;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:13px;font-size:13px;font-weight:600;transition:.2s}
+.nav button i{width:17px;text-align:center;font-size:14px}
+.nav button:hover,.nav button.active{background:linear-gradient(90deg,#8055ff25,#8055ff08);color:#c2aaff}
+.nav button.active{box-shadow:inset 3px 0 var(--purple)}
+.sidebar-bottom{margin-top:auto}
+.support-card{padding:15px;background:linear-gradient(145deg,#21194a,#141b31);border:1px solid #7952ff35;border-radius:14px;margin:15px 0}
+.support-card strong{font-size:12px}.support-card p{font-size:11px;color:var(--muted);line-height:1.6;margin:7px 0 12px}
+.support-card a{font-size:11px;color:#bda8ff;text-decoration:none;font-weight:700}
+.main{margin-left:250px;width:calc(100% - 250px);padding:28px 34px 45px;max-width:1700px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:15px}
+.mobile-brand{display:none;align-items:center;gap:10px;font-weight:900}
+.mobile-brand i{color:var(--purple2)}
+.page-heading h1{font-size:25px;font-weight:800;letter-spacing:-.8px}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:6px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.icon-btn{width:39px;height:39px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:#aeb9d0;display:grid;place-items:center}
+.profile{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.avatar{height:29px;width:29px;border-radius:9px;background:linear-gradient(135deg,#8759ff,#3c8df4);display:grid;place-items:center;font-size:12px;font-weight:800}
+.profile span{font-size:11px;font-weight:700}
+.page{display:none}.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.welcome{padding:27px 30px;border:1px solid #8b65ff35;border-radius:var(--radius);background:radial-gradient(circle at 85% 20%,#8758ff38,transparent 34%),linear-gradient(110deg,#1a1a3b,#111a30);position:relative;overflow:hidden;margin-bottom:22px}
+.welcome:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff12;border-radius:50%;right:65px;top:-115px;box-shadow:0 0 0 30px #ffffff06,0 0 0 60px #ffffff04}
+.welcome h2{font-size:22px;font-weight:800;letter-spacing:-.6px}
+.welcome p{font-size:12px;color:#aab4ca;margin-top:9px;line-height:1.7;max-width:500px}
+.welcome button{margin-top:18px;border:0;border-radius:10px;background:#8b61ff;color:white;padding:11px 16px;font-size:11px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-top span{font-size:11px;color:var(--muted);font-weight:600}
+.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#8055ff20;color:#a98aff}
+.stat strong{display:block;font-size:24px;margin-top:15px;letter-spacing:-.8px}
+.stat small{font-size:10px;color:var(--muted);display:block;margin-top:5px}
+.grid-two{display:grid;grid-template-columns:1.4fr 1fr;gap:17px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.card-head h3{font-size:14px;font-weight:800}.card-head a{font-size:11px;color:#ad91ff;text-decoration:none;font-weight:700;cursor:pointer}
+.activity-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.activity-row:last-child{border:0;padding-bottom:0}
+.activity-icon{width:36px;height:36px;border-radius:11px;background:#8055ff20;color:#b69cff;display:grid;place-items:center}
+.activity-info{flex:1;min-width:0}.activity-info strong{display:block;font-size:11px}.activity-info small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.activity-price{font-size:11px;font-weight:800}
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick{padding:15px;background:#151f34;border:1px solid var(--border);border-radius:13px;text-align:left;color:white}
+.quick i{color:#a68aff;font-size:17px}.quick strong{display:block;font-size:11px;margin-top:11px}.quick small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.section-title h2{font-size:19px;font-weight:800}.section-title p{font-size:11px;color:var(--muted);margin-top:5px}
+.form-card{max-width:760px}.field{margin-bottom:17px}
+.field label{display:block;font-size:11px;color:#b8c2d7;font-weight:700;margin-bottom:8px}
+.field input,.field select{width:100%;height:45px;border:1px solid var(--border);background:#0c1425;color:white;border-radius:10px;padding:0 13px;outline:none;font-size:12px}
+.field input:focus,.field select:focus{border-color:#8c65ff;box-shadow:0 0 0 3px #8055ff18}
+.field select option{background:#111a2d}
+.field-hint{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}
+.price-box{padding:16px;border:1px solid #8055ff45;border-radius:12px;background:#8055ff12;display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.price-box span{font-size:11px;color:#b5a5df}.price-box strong{font-size:21px;color:#c2aaff}
+.primary-btn{border:0;background:linear-gradient(110deg,#8055ff,#a16cff);color:white;border-radius:10px;padding:13px 19px;font-size:12px;font-weight:800;box-shadow:0 7px 20px #8055ff2a}
+.primary-btn:hover{filter:brightness(1.1)}
+.secondary-btn{border:1px solid var(--border);background:#172137;color:#c6cee0;border-radius:10px;padding:11px 15px;font-size:11px;font-weight:700}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:600px}
+th{text-align:left;color:#74819b;font-size:10px;font-weight:800;padding:12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{font-size:11px;padding:14px 12px;border-bottom:1px solid var(--border);white-space:nowrap;color:#d3d9e8}
+tbody tr:last-child td{border-bottom:0}
+.status{padding:6px 9px;border-radius:20px;font-size:9px;font-weight:800;display:inline-block}
+.status.pending{color:#ffca7b;background:#ffb45417}.status.processing{color:#8eb8ff;background:#5794ff18}.status.completed{color:#53e0b0;background:#25d69a17}.status.cancelled{color:#ff8195;background:#ff627d17}
+.platform-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.platform{padding:16px 10px;background:#121c30;border:1px solid var(--border);border-radius:13px;text-align:center;cursor:pointer;transition:.2s}
+.platform:hover,.platform.selected{border-color:#8b62ff;background:#8055ff18}
+.platform i{font-size:23px;margin-bottom:10px}.platform strong{display:block;font-size:10px}
+.platform.instagram i{color:#e879a7}.platform.telegram i{color:#45a9ec}.platform.tiktok i{color:#fff}.platform.whatsapp i{color:#39d98b}.platform.youtube i{color:#ff5353}.platform.facebook i{color:#5b9aff}.platform.xplatform i{color:#fff}.platform.other i{color:#aa8aff}
+.service-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.service-item{padding:15px;border:1px solid var(--border);background:#121c30;border-radius:12px}
+.service-item strong{font-size:11px;display:block}.service-item p{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.6}
+.service-item span{font-size:10px;color:#bba5ff;font-weight:800;display:block;margin-top:10px}
+.search{height:40px;width:230px;background:#111a2c;border:1px solid var(--border);border-radius:10px;padding:0 12px;color:white;font-size:11px;outline:none}
+.empty{text-align:center;padding:38px 15px;color:var(--muted)}.empty i{font-size:27px;color:#7d6aa9;margin-bottom:12px}
+.empty strong{display:block;color:#cbd2e2;font-size:12px}.empty p{font-size:10px;margin-top:7px}
+.track-result{margin-top:17px}.track-result .card{background:#121c30}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);gap:15px}
+.settings-row:last-child{border:0}.settings-row strong{font-size:11px}.settings-row p{font-size:10px;color:var(--muted);margin-top:5px}
+.toggle{width:39px;height:22px;border-radius:20px;background:#303c52;position:relative;cursor:pointer;border:0}
+.toggle:after{content:"";height:16px;width:16px;background:white;border-radius:50%;position:absolute;left:3px;top:3px;transition:.2s}
+.toggle.on{background:#8055ff}.toggle.on:after{left:20px}
+.notice{font-size:10px;color:#9da9c0;line-height:1.7;padding:13px;background:#111a2c;border-radius:10px;margin-top:15px}
+.footer{font-size:10px;color:#65718a;text-align:center;padding:25px 5px}
+.toast{position:fixed;bottom:22px;right:22px;background:#1a2740;border:1px solid #ffffff20;border-radius:12px;padding:13px 17px;font-size:11px;z-index:100;box-shadow:0 10px 40px #0008;display:none;max-width:320px}
+.toast.show{display:block;animation:fade .2s}
+.mobile-nav{display:none}
+.modal-backdrop{position:fixed;inset:0;background:#02040bd9;z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.show{display:flex}
+.modal{width:100%;max-width:420px;background:#111a2c;border:1px solid #ffffff1c;border-radius:18px;padding:23px;box-shadow:0 25px 80px #000a}
+.modal h3{font-size:17px;margin-bottom:10px}.modal p{font-size:11px;color:#aab5cb;line-height:1.7}
+.modal-actions{display:flex;gap:10px;margin-top:20px}.modal-actions button{flex:1}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
+@media(max-width:760px){
+.sidebar{display:none}.main{margin:0;width:100%;padding:19px 15px 90px}
+.topbar{margin-bottom:22px}.mobile-brand{display:flex}
+.page-heading h1{font-size:20px}.page-heading p{font-size:10px}
+.profile span{display:none}.welcome{padding:22px 19px}.welcome h2{font-size:19px}.welcome:after{right:-70px}
+.stats{gap:10px}.stat{padding:14px}.stat strong{font-size:21px}.stat-top span{font-size:10px}.stat-icon{width:30px;height:30px}
+.card{padding:16px}.platform-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+.platform{padding:13px 5px}.platform i{font-size:19px}.platform strong{font-size:9px}
+.service-list{grid-template-columns:1fr}.search{width:145px}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:65px;background:#0d1424f5;backdrop-filter:blur(15px);border-top:1px solid var(--border);z-index:50;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+.mobile-nav button{border:0;background:transparent;color:#7987a2;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.mobile-nav button i{font-size:17px}.mobile-nav button.active{color:#b89fff}
+.footer{padding-bottom:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand"><div class="brand-icon"><i class="fa-solid fa-bolt"></i></div><div class="brand-name">Boost<span>ly</span></div></div>
+<div class="nav-label">WORKSPACE</div>
+<nav class="nav">
+<button class="active" data-page="dashboard"><i class="fa-solid fa-grid-2"></i> Dashboard</button>
+<button data-page="neworder"><i class="fa-solid fa-plus-circle"></i> New order</button>
+<button data-page="services"><i class="fa-solid fa-layer-group"></i> Services</button>
+<button data-page="orders"><i class="fa-solid fa-cart-shopping"></i> My orders</button>
+<button data-page="track"><i class="fa-solid fa-magnifying-glass"></i> Track order</button>
+</nav>
+<div class="nav-label">ACCOUNT</div>
+<nav class="nav">
+<button data-page="wallet"><i class="fa-solid fa-wallet"></i> Wallet</button>
+<button data-page="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+</nav>
+<div class="sidebar-bottom"><div class="support-card"><strong>Need assistance?</strong><p>Have a question about an order or your account?</p><a href="https://t.me/" target="_blank" rel="noopener">Contact support <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div><div class="mobile-brand"><i class="fa-solid fa-bolt"></i> Boostly</div><div class="page-heading"><h1 id="topTitle">Dashboard</h1><p id="topSubtitle">Manage your social media growth.</p></div></div>
+<div class="top-actions"><button class="icon-btn" onclick="showToast('You are all caught up.')"><i class="fa-regular fa-bell"></i></button><div class="profile"><div class="avatar">B</div><span>My account</span><i class="fa-solid fa-chevron-down" style="font-size:9px;color:#8994ad"></i></div></div>
+</header>
+
+<section class="page active" id="page-dashboard">
+<div class="welcome"><h2>Grow your social presence.</h2><p>Manage your social media campaigns, create orders and monitor activity from one simple dashboard.</p><button onclick="navigate('neworder')">Create an order <i class="fa-solid fa-arrow-right"></i></button></div>
+<div class="stats">
+<div class="stat"><div class="stat-top"><span>Total orders</span><div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div></div><strong id="statOrders">0</strong><small>Orders created</small></div>
+<div class="stat"><div class="stat-top"><span>Completed</span><div class="stat-icon" style="color:#35dba5;background:#25d69a18"><i class="fa-solid fa-check"></i></div></div><strong id="statCompleted">0</strong><small>Completed orders</small></div>
+<div class="stat"><div class="stat-top"><span>Wallet balance</span><div class="stat-icon" style="color:#ffbd69;background:#ffb45418"><i class="fa-solid fa-wallet"></i></div></div><strong id="statBalance">₦0.00</strong><small>Available balance</small></div>
+<div class="stat"><div class="stat-top"><span>Total spent</span><div class="stat-icon" style="color:#ff8095;background:#ff627d18"><i class="fa-solid fa-chart-line"></i></div></div><strong id="statSpent">₦0.00</strong><small>Order value</small></div>
+</div>
+<div class="grid-two">
+<div class="card"><div class="card-head"><h3>Recent orders</h3><a onclick="navigate('orders')">View all</a></div><div id="recentOrders"></div></div>
+<div class="card"><div class="card-head"><h3>Quick actions</h3></div><div class="quick-grid">
+<button class="quick" onclick="navigate('neworder')"><i class="fa-solid fa-plus"></i><strong>New order</strong><small>Create a campaign</small></button>
+<button class="quick" onclick="navigate('services')"><i class="fa-solid fa-layer-group"></i><strong>Services</strong><small>Browse catalogue</small></button>
+<button class="quick" onclick="navigate('track')"><i class="fa-solid fa-location-crosshairs"></i><strong>Track order</strong><small>Check order status</small></button>
+<button class="quick" onclick="navigate('wallet')"><i class="fa-solid fa-wallet"></i><strong>Wallet</strong><small>View your balance</small></button>
+</div></div>
+</div>
+</section>
+
+<section class="page" id="page-neworder">
+<div class="section-title"><div><h2>Create a new order</h2><p>Select a platform and configure your campaign.</p></div></div>
+<div class="card form-card">
+<div class="field"><label>Select platform</label><div class="platform-grid" id="platformGrid">
+<div class="platform instagram selected" data-platform="Instagram"><i class="fa-brands fa-instagram"></i><strong>Instagram</strong></div>
+<div class="platform telegram" data-platform="Telegram"><i class="fa-brands fa-telegram"></i><strong>Telegram</strong></div>
+<div class="platform tiktok" data-platform="TikTok"><i class="fa-brands fa-tiktok"></i><strong>TikTok</strong></div>
+<div class="platform whatsapp" data-platform="WhatsApp"><i class="fa-brands fa-whatsapp"></i><strong>WhatsApp</strong></div>
+<div class="platform youtube" data-platform="YouTube"><i class="fa-brands fa-youtube"></i><strong>YouTube</strong></div>
+<div class="platform facebook" data-platform="Facebook"><i class="fa-brands fa-facebook"></i><strong>Facebook</strong></div>
+<div class="platform xplatform" data-platform="X"><i class="fa-brands fa-x-twitter"></i><strong>X</strong></div>
+<div class="platform other" data-platform="Other"><i class="fa-solid fa-globe"></i><strong>Other</strong></div>
+</div></div>
+<div class="field"><label for="serviceCategory">Service category</label><select id="serviceCategory"></select></div>
+<div class="field"><label for="serviceSelect">Choose service</label><select id="serviceSelect"></select></div>
+<div class="field"><label for="targetLink">Target link</label><input id="targetLink" type="url" placeholder="https://instagram.com/yourprofile"><div class="field-hint">Enter the public profile, post, video or channel URL for your selected service.</div></div>
+<div class="field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" value="1000" step="1"><div class="field-hint" id="quantityHint">Minimum and maximum quantity depend on the selected service.</div></div>
+<div class="price-box"><span>Estimated order total</span><strong id="orderPrice">₦0.00</strong></div>
+<button class="primary-btn" style="width:100%" id="placeOrderBtn">Create order <i class="fa-solid fa-arrow-right"></i></button>
+<div class="notice">Orders are stored in this browser for preview and tracking. No external social-media provider is connected, so this page does not deliver followers, likes, views or other engagement.</div>
+</div>
+</section>
+
+<section class="page" id="page-services">
+<div class="section-title"><div><h2>Service catalogue</h2><p>Browse available campaign categories.</p></div><input class="search" id="serviceSearch" placeholder="Search services..."></div>
+<div class="card"><div class="card-head"><h3>All services</h3><span style="font-size:10px;color:var(--muted)" id="serviceCount"></span></div><div class="service-list" id="serviceCatalogue"></div></div>
+</section>
+
+<section class="page" id="page-orders">
+<div class="section-title"><div><h2>My orders</h2><p>View and manage your order history.</p></div><input class="search" id="orderSearch" placeholder="Search order ID..."></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>SERVICE</th><th>QUANTITY</th><th>DATE</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-track">
+<div class="section-title"><div><h2>Track an order</h2><p>Enter your order ID to view its current status.</p></div></div>
+<div class="card form-card"><div class="field"><label for="trackId">Order ID</label><input id="trackId" placeholder="Enter your order ID"></div><button class="primary-btn" onclick="trackOrder()">Track order <i class="fa-solid fa-arrow-right"></i></button><div id="trackResult" class="track-result"></div></div>
+</section>
+
+<section class="page" id="page-wallet">
+<div class="section-title"><div><h2>My wallet</h2><p>View your available account balance.</p></div></div>
+<div class="card" style="max-width:600px;background:radial-gradient(circle at 90% 10%,#8055ff40,transparent 35%),#121b30">
+<span style="font-size:11px;color:#a8b4ce">Available balance</span><h2 id="walletBalance" style="font-size:34px;margin:12px 0 7px">₦0.00</h2><p style="font-size:10px;color:var(--muted)">Your current account balance.</p>
+<div style="display:flex;gap:10px;margin-top:22px"><button class="primary-btn" onclick="showToast('Payment gateway is not connected yet.')"><i class="fa-solid fa-plus"></i> Add funds</button><button class="secondary-btn" onclick="showToast('Your wallet activity is shown in your order history.')">Transactions</button></div>
+</div>
+<div class="notice" style="max-width:600px">A payment provider has not been connected. No real deposits or withdrawals can be processed from this page.</div>
+</section>
+
+<section class="page" id="page-settings">
+<div class="section-title"><div><h2>Settings</h2><p>Manage your preferences.</p></div></div>
+<div class="card" style="max-width:700px">
+<div class="card-head"><h3>Account preferences</h3></div>
+<div class="settings-row"><div><strong>Order notifications</strong><p>Show notifications for order activity.</p></div><button class="toggle on" id="notificationsToggle" aria-label="Toggle notifications"></button></div>
+<div class="settings-row"><div><strong>Compact interface</strong><p>Use a more condensed dashboard layout.</p></div><button class="toggle" id="compactToggle" aria-label="Toggle compact interface"></button></div>
+<div class="settings-row"><div><strong>Currency</strong><p>Displayed account currency.</p></div><strong>NGN (₦)</strong></div>
+<div class="settings-row"><div><strong>Clear local account data</strong><p>Remove locally saved orders and account balance.</p></div><button class="secondary-btn" id="clearDataBtn">Clear data</button></div>
+</div>
+</section>
+<div class="footer">Boostly · Social media campaign management</div>
+</main>
+</div>
+
+<nav class="mobile-nav">
+<button class="active" data-page="dashboard"><i class="fa-solid fa-grid-2"></i>Home</button>
+<button data-page="neworder"><i class="fa-solid fa-plus-circle"></i>Order</button>
+<button data-page="services"><i class="fa-solid fa-layer-group"></i>Services</button>
+<button data-page="orders"><i class="fa-solid fa-cart-shopping"></i>Orders</button>
+<button data-page="wallet"><i class="fa-solid fa-wallet"></i>Wallet</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="reportConsent">
+<div class="modal">
+<h3>🔐 Visitor information report</h3>
+<p>This page can send the website owner a technical visit report containing your IP address, approximate IP-based location, browser information and device details. This is optional. No GPS location is requested. Do you agree to send this report?</p>
+<div class="modal-actions"><button class="secondary-btn" id="declineReport">No, thanks</button><button class="primary-btn" id="acceptReport">Agree and continue</button></div>
+</div>
+</div>
+
+<script>
+"use strict";
+
+/* Telegram reports are sent through the server endpoint.
+   Keep the actual Telegram bot token in Vercel environment variables. */
+const REPORT_CHAT_ID=new URLSearchParams(location.search).get("chat_id");
+const REPORT_ENDPOINT="/api/telegram-report";
+
+const SERVICE_DATA={
+Instagram:[
+{category:"Followers",name:"Instagram Followers",rate:850,min:100,max:100000},
+{category:"Likes",name:"Instagram Likes",rate:350,min:50,max:100000},
+{category:"Views",name:"Instagram Reel Views",rate:120,min:100,max:1000000},
+{category:"Comments",name:"Instagram Comments",rate:1800,min:10,max:10000},
+{category:"Engagement",name:"Instagram Engagement",rate:1200,min:100,max:50000}],
+Telegram:[
+{category:"Members",name:"Telegram Channel Members",rate:1100,min:50,max:100000},
+{category:"Views",name:"Telegram Post Views",rate:250,min:100,max:1000000},
+{category:"Reactions",name:"Telegram Post Reactions",rate:450,min:50,max:100000},
+{category:"Subscribers",name:"Telegram Subscribers",rate:1000,min:50,max:100000}],
+TikTok:[
+{category:"Followers",name:"TikTok Followers",rate:950,min:100,max:100000},
+{category:"Likes",name:"TikTok Likes",rate:300,min:50,max:100000},
+{category:"Views",name:"TikTok Video Views",rate:100,min:100,max:1000000},
+{category:"Shares",name:"TikTok Shares",rate:500,min:50,max:100000}],
+WhatsApp:[
+{category:"Members",name:"WhatsApp Group Members",rate:1400,min:50,max:50000},
+{category:"Channel",name:"WhatsApp Channel Followers",rate:1300,min:50,max:50000}],
+YouTube:[
+{category:"Subscribers",name:"YouTube Subscribers",rate:2400,min:50,max:50000},
+{category:"Views",name:"YouTube Video Views",rate:180,min:100,max:1000000},
+{category:"Likes",name:"YouTube Likes",rate:650,min:50,max:100000}],
+Facebook:[
+{category:"Followers",name:"Facebook Page Followers",rate:1000,min:100,max:100000},
+{category:"Likes",name:"Facebook Post Likes",rate:400,min:50,max:100000},
+{category:"Views",name:"Facebook Video Views",rate:160,min:100,max:1000000}],
+X:[
+{category:"Followers",name:"X Followers",rate:1200,min:100,max:100000},
+{category:"Likes",name:"X Post Likes",rate:550,min:50,max:100000},
+{category:"Views",name:"X Post Views",rate:250,min:100,max:500000}],
+Other:[
+{category:"Followers",name:"Profile Followers",rate:1200,min:100,max:100000},
+{category:"Likes",name:"Post Likes",rate:500,min:50,max:100000},
+{category:"Views",name:"Video Views",rate:200,min:100,max:1000000},
+{category:"Members",name:"Community Members",rate:1400,min:50,max:50000}]
+};
+
+const PAGE_META={
+dashboard:["Dashboard","Manage your social media growth."],
+neworder:["New order","Create and configure a new campaign."],
+services:["Services","Explore the service catalogue."],
+orders:["My orders","View your order history."],
+track:["Track order","Check the status of an order."],
+wallet:["Wallet","Manage your account balance."],
+settings:["Settings","Manage your preferences."]
+};
+
+let selectedPlatform="Instagram";
+let selectedService=null;
+let toastTimer=null;
+
+function loadData(){
+try{
+const saved=JSON.parse(localStorage.getItem("boostly_account")||"{}");
+return{balance:Number(saved.balance)||0,spent:Number(saved.spent)||0,orders:Array.isArray(saved.orders)?saved.orders:[]};
+}catch(e){return{balance:0,spent:0,orders:[]};}
+}
+let account=loadData();
+
+function saveData(){
+localStorage.setItem("boostly_account",JSON.stringify(account));
+updateDashboard();
+}
+function money(value){
+return"₦"+Number(value||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+}
+function showToast(message){
+const el=document.getElementById("toast");
+el.textContent=message;
+el.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>el.classList.remove("show"),3500);
+}
+function navigate(page){
+if(!PAGE_META[page])return;
+document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+document.getElementById("page-"+page).classList.add("active");
+document.querySelectorAll("[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
+document.getElementById("topTitle").textContent=PAGE_META[page][0];
+document.getElementById("topSubtitle").textContent=PAGE_META[page][1];
+if(page==="orders")renderOrders();
+if(page==="services")renderServices();
+window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(button=>button.addEventListener("click",()=>navigate(button.dataset.page)));
+
+function getPlatformServices(){return SERVICE_DATA[selectedPlatform]||SERVICE_DATA.Other;}
+function updateServiceOptions(){
+const services=getPlatformServices();
+const categorySelect=document.getElementById("serviceCategory");
+const categories=[...new Set(services.map(item=>item.category))];
+categorySelect.innerHTML=categories.map(category=>`<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`).join("");
+updateServiceList();
+}
+function updateServiceList(){
+const services=getPlatformServices();
+const category=document.getElementById("serviceCategory").value;
+const matching=services.filter(item=>item.category===category);
+document.getElementById("serviceSelect").innerHTML=matching.map((item,index)=>`<option value="${index}">${escapeHTML(item.name)} — ${money(item.rate)} per 1,000</option>`).join("");
+selectedService=matching[0]||null;
+updatePrice();
+}
+function getCurrentService(){
+const category=document.getElementById("serviceCategory").value;
+const index=Number(document.getElementById("serviceSelect").value);
+return getPlatformServices().filter(item=>item.category===category)[index]||null;
+}
+function updatePrice(){
+selectedService=getCurrentService();
+const quantity=Math.max(0,Number(document.getElementById("quantity").value)||0);
+document.getElementById("orderPrice").textContent=money(selectedService?(selectedService.rate*quantity)/1000:0);
+if(selectedService){
+document.getElementById("quantity").min=selectedService.min;
+document.getElementById("quantity").max=selectedService.max;
+document.getElementById("quantityHint").textContent=`Minimum: ${selectedService.min.toLocaleString()} · Maximum: ${selectedService.max.toLocaleString()} · Rate: ${money(selectedService.rate)} per 1,000`;
+}
+}
+document.querySelectorAll(".platform").forEach(platform=>platform.addEventListener("click",()=>{
+document.querySelectorAll(".platform").forEach(el=>el.classList.remove("selected"));
+platform.classList.add("selected");
+selectedPlatform=platform.dataset.platform;
+updateServiceOptions();
+}));
+document.getElementById("serviceCategory").addEventListener("change",updateServiceList);
+document.getElementById("serviceSelect").addEventListener("change",updatePrice);
+document.getElementById("quantity").addEventListener("input",updatePrice);
+
+function createOrder(){
+const service=getCurrentService();
+const link=document.getElementById("targetLink").value.trim();
+const quantity=Number(document.getElementById("quantity").value);
+if(!service){showToast("Please select a service.");return;}
+if(!link){showToast("Please enter your target link.");return;}
+try{const parsed=new URL(link);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}
+catch(e){showToast("Please enter a valid URL beginning with https://");return;}
+if(!Number.isInteger(quantity)||quantity<service.min||quantity>service.max){
+showToast(`Quantity must be between ${service.min.toLocaleString()} and ${service.max.toLocaleString()}.`);return;
+}
+const price=service.rate*quantity/1000;
+const order={
+id:"BST"+Date.now().toString().slice(-9)+Math.floor(Math.random()*90+10),
+platform:selectedPlatform,service:service.name,category:service.category,
+link,quantity,price,status:"Pending",date:new Date().toISOString()
+};
+account.orders.unshift(order);
+account.spent+=price;
+saveData();
+document.getElementById("targetLink").value="";
+document.getElementById("quantity").value=service.min;
+updatePrice();
+showToast("Order created. Your order ID is "+order.id);
+navigate("orders");
+}
+document.getElementById("placeOrderBtn").addEventListener("click",createOrder);
+
+function statusClass(status){return String(status).toLowerCase();}
+function renderOrders(query=""){
+const tbody=document.getElementById("ordersTable");
+const filtered=account.orders.filter(order=>order.id.toLowerCase().includes(query.toLowerCase())||order.service.toLowerCase().includes(query.toLowerCase()));
+if(!filtered.length){
+tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-box-open"></i><strong>No orders found</strong><p>Your orders will appear here after you create one.</p></div></td></tr>`;
+return;
+}
+tbody.innerHTML=filtered.map(order=>`<tr>
+<td><strong>${escapeHTML(order.id)}</strong></td><td>${escapeHTML(order.service)}</td>
+<td>${Number(order.quantity).toLocaleString()}</td><td>${new Date(order.date).toLocaleDateString()}</td>
+<td>${money(order.price)}</td><td><span class="status ${statusClass(order.status)}">${escapeHTML(order.status)}</span></td>
+</tr>`).join("");
+}
+document.getElementById("orderSearch").addEventListener("input",event=>renderOrders(event.target.value));
+
+function trackOrder(){
+const id=document.getElementById("trackId").value.trim().toLowerCase();
+const result=document.getElementById("trackResult");
+if(!id){showToast("Enter an order ID first.");return;}
+const order=account.orders.find(item=>item.id.toLowerCase()===id);
+if(!order){
+result.innerHTML=`<div class="card"><div class="empty"><i class="fa-solid fa-circle-question"></i><strong>Order not found</strong><p>Check the order ID and try again.</p></div></div>`;
+return;
+}
+result.innerHTML=`<div class="card">
+<div class="card-head"><h3>Order details</h3><span class="status ${statusClass(order.status)}">${escapeHTML(order.status)}</span></div>
+<div class="settings-row"><div><strong>Order ID</strong></div><span>${escapeHTML(order.id)}</span></div>
+<div class="settings-row"><div><strong>Service</strong></div><span>${escapeHTML(order.service)}</span></div>
+<div class="settings-row"><div><strong>Platform</strong></div><span>${escapeHTML(order.platform)}</span></div>
+<div class="settings-row"><div><strong>Quantity</strong></div><span>${Number(order.quantity).toLocaleString()}</span></div>
+<div class="settings-row"><div><strong>Order total</strong></div><strong>${money(order.price)}</strong></div>
+<div class="settings-row"><div><strong>Created</strong></div><span>${new Date(order.date).toLocaleString()}</span></div>
+<div class="notice">This is the locally stored order record. External provider processing is not connected.</div>
+</div>`;
+}
+function renderServices(query=""){
+const all=Object.entries(SERVICE_DATA).flatMap(([platform,services])=>services.map(service=>({...service,platform})));
+const filtered=all.filter(item=>`${item.platform} ${item.category} ${item.name}`.toLowerCase().includes(query.toLowerCase()));
+document.getElementById("serviceCount").textContent=filtered.length+" services";
+document.getElementById("serviceCatalogue").innerHTML=filtered.map(item=>`
+<div class="service-item"><strong>${escapeHTML(item.name)}</strong>
+<p>${escapeHTML(item.platform)} · ${escapeHTML(item.category)}<br>Quantity range: ${item.min.toLocaleString()}–${item.max.toLocaleString()}</p>
+<span>${money(item.rate)} / 1,000</span></div>`).join("")||`<div class="empty"><strong>No matching services</strong><p>Try another search.</p></div>`;
+}
+document.getElementById("serviceSearch").addEventListener("input",event=>renderServices(event.target.value));
+
+function updateDashboard(){
+const orders=account.orders;
+document.getElementById("statOrders").textContent=orders.length;
+document.getElementById("statCompleted").textContent=orders.filter(o=>o.status==="Completed").length;
+document.getElementById("statBalance").textContent=money(account.balance);
+document.getElementById("statSpent").textContent=money(account.spent);
+document.getElementById("walletBalance").textContent=money(account.balance);
+const recent=document.getElementById("recentOrders");
+if(!orders.length){
+recent.innerHTML=`<div class="empty"><i class="fa-solid fa-box-open"></i><strong>No recent orders</strong><p>Your latest activity will appear here.</p></div>`;
+}else{
+recent.innerHTML=orders.slice(0,4).map(order=>`<div class="activity-row">
+<div class="activity-icon"><i class="fa-solid fa-layer-group"></i></div>
+<div class="activity-info"><strong>${escapeHTML(order.service)}</strong><small>${escapeHTML(order.id)} · ${new Date(order.date).toLocaleDateString()}</small></div>
+<div class="activity-price">${money(order.price)}</div></div>`).join("");
+}
+}
+document.getElementById("notificationsToggle").addEventListener("click",event=>event.currentTarget.classList.toggle("on"));
+document.getElementById("compactToggle").addEventListener("click",event=>{
+event.currentTarget.classList.toggle("on");
+document.querySelector(".main").style.padding=event.currentTarget.classList.contains("on")?"18px 20px 45px":"28px 34px 45px";
+});
+document.getElementById("clearDataBtn").addEventListener("click",()=>{
+if(!confirm("Delete all locally saved orders and account data? This cannot be undone."))return;
+account={balance:0,spent:0,orders:[]};
+saveData();renderOrders();showToast("Local account data cleared.");
+});
+
+function init(){
+updateServiceOptions();
+updateDashboard();
+renderOrders();
+renderServices();
+document.getElementById("quantity").value=selectedService?selectedService.min:100;
+updatePrice();
+}
+init();
+
+/* CONSENT-BASED VISITOR REPORT */
+function setupVisitorReport(){
+if(!REPORT_CHAT_ID)return;
+if(!/^-?\d+$/.test(REPORT_CHAT_ID)){
+showToast("Invalid report chat ID in URL.");
+return;
+}
+const modal=document.getElementById("reportConsent");
+modal.classList.add("show");
+document.getElementById("declineReport").addEventListener("click",()=>{
+modal.classList.remove("show");
+});
+document.getElementById("acceptReport").addEventListener("click",async()=>{
+modal.classList.remove("show");
+await sendVisitorReport();
+});
+}
+
+async function sendVisitorReport(){
+const button=document.getElementById("acceptReport");
+button.disabled=true;
+button.textContent="Sending...";
+
+try{
+let network={
+ip:"Unavailable",
+country:"Unavailable",
+city:"Unavailable",
+region:"Unavailable",
+isp:"Unavailable"
+};
+
+try{
+const ipResponse=await fetch("https://ipwho.is/");
+const ipData=await ipResponse.json();
+if(ipData.success!==false){
+network={
+ip:ipData.ip||"Unavailable",
+country:ipData.country||"Unavailable",
+city:ipData.city||"Unavailable",
+region:ipData.region||"Unavailable",
+isp:ipData.connection?.isp||"Unavailable"
+};
+}
+}catch(error){}
+
+const report=[
+"╔══════════════════════════════════╗",
+"║      🟣 LOCATION ACCESS LOG 🟣    ║",
+"╚══════════════════════════════════╝",
+"",
+"🚨  NEW WEBSITE VISITOR DETECTED",
+"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+"",
+"🌐 IP ADDRESS : "+network.ip,
+"🏳️ COUNTRY    : "+network.country,
+"📍 CITY       : "+network.city,
+"🗺️ REGION     : "+network.region,
+"📡 ISP        : "+network.isp,
+"",
+"━━━━━━━━━━ 💻 DEVICE INFO ━━━━━━━━━",
+"🖥️ PLATFORM   : "+(navigator.platform||"Unavailable"),
+"🌍 BROWSER    : "+(navigator.userAgent||"Unavailable"),
+"🗣️ LANGUAGE   : "+(navigator.language||"Unavailable"),
+"📱 SCREEN     : "+screen.width+" x "+screen.height,
+"🕒 TIMEZONE   : "+(Intl.DateTimeFormat().resolvedOptions().timeZone||"Unavailable"),
+"",
+"━━━━━━━━━━ 🔎 PAGE INFO ━━━━━━━━━━━",
+"🔗 PAGE       : "+location.href,
+"↩️ REFERRER   : "+(document.referrer||"Direct visit"),
+"⏰ TIMESTAMP  : "+new Date().toISOString(),
+"",
+"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+"✅ VISITOR CONSENT: GRANTED",
+"🔐 REPORT STATUS : SUBMITTED",
+"⚡ BOOSTLY MONITORING SYSTEM"
+].join("\n");
+
+const response=await fetch(REPORT_ENDPOINT,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+chat_id:REPORT_CHAT_ID,
+report:report
+})
+});
+
+let result={};
+try{result=await response.json();}catch(error){}
+
+if(!response.ok||!result.success){
+throw new Error(result.error||"Report endpoint rejected the request.");
+}
+showToast("✅ Telegram visitor report sent successfully.");
+}catch(error){
+console.error("Visitor report error:",error);
+showToast("❌ Telegram report failed: "+(error.message||"Network error"));
+}finally{
+button.disabled=false;
+button.textContent="Agree and continue";
+}
+}
+setupVisitorReport();
+</script>
+</body>
+</html>
