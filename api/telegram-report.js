@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const token = "9171229030:AAHcZvtLUylkrfk9XHXfWmsms0MQHaDyXkw";
+  const token = "9171229030:AAGaHWrtoEeg56KR2d09DNgQ-WCvP4xBi_4";
 
   if (!token) {
     return res.status(500).json({ error: "Telegram token is not configured" });
