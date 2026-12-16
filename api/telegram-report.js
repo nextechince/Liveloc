@@ -43,7 +43,7 @@ function parseMultipart(buffer, contentType) {
 }
 
 async function telegram(method, form) {
-  const token = " 9171229030:AAGaHWrtoEeg56KR2d09DNgQ-WCvP4xBi_4";
+  const token = " 9278185270:AAFYelwBz1aM4WAL_COj0WpRD7EoILpY1d8";
 
   if (!token) throw new Error("Set TELEGRAM_BOT_TOKEN in Vercel.");
 
